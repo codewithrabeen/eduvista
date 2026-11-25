@@ -1,0 +1,431 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  SCHOOL_ADMIN
+  EDITOR
+}
+
+enum SchoolStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum NoticeStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum AdmissionStatus {
+  NEW
+  CONTACTED
+  APPROVED
+  REJECTED
+}
+
+model School {
+  id             String       @id @default(cuid())
+  name           String
+  slug           String       @unique
+  subdomain      String?      @unique
+  customDomain   String?      @unique
+  nameNe         String?
+  tagline        String?
+  taglineNe      String?
+ description    String?
+descriptionNe  String?
+
+// Homepage footer content
+footerDescription   String?
+footerDescriptionNe String?
+
+// Homepage hero content
+heroEyebrow   String?
+heroEyebrowNe String?
+heroTitle     String?
+heroTitleNe   String?
+heroDescription    String?
+heroDescriptionNe  String?
+heroImage          String?
+
+  logo           String?
+  primaryColor   String       @default("#102A43")
+  secondaryColor String       @default("#FFFFFF")
+  accentColor    String       @default("#D4A84F")
+  address        String?
+  addressNe      String?
+  phone          String?
+  email          String?
+    website        String?
+
+    // Homepage About section content
+aboutEyebrow       String?
+aboutEyebrowNe     String?
+aboutTitle         String?
+aboutTitleNe       String?
+aboutDescription   String?
+aboutDescriptionNe String?
+aboutDescription2  String?
+aboutDescription2Ne String?
+aboutImage         String?
+
+// Homepage Academics section content
+academicsEyebrow       String?
+academicsEyebrowNe     String?
+academicsTitle         String?
+academicsTitleNe       String?
+academicsDescription   String?
+academicsDescriptionNe String?
+
+// Homepage Campus Life section content
+campusLifeEyebrow       String?
+campusLifeEyebrowNe     String?
+campusLifeTitle         String?
+campusLifeTitleNe       String?
+campusLifeDescription   String?
+campusLifeDescriptionNe String?
+campusLifeImage         String?
+
+// Homepage School Values section
+valuesTitle   String?
+valuesTitleNe String?
+
+// Homepage Notices section content
+noticesEyebrow       String?
+noticesEyebrowNe     String?
+noticesTitle         String?
+noticesTitleNe       String?
+noticesDescription   String?
+noticesDescriptionNe String?
+
+// Homepage Gallery section content
+galleryEyebrow       String?
+galleryEyebrowNe     String?
+galleryTitle         String?
+galleryTitleNe       String?
+galleryDescription   String?
+galleryDescriptionNe String?
+
+// Homepage Faculty section content
+facultyEyebrow       String?
+facultyEyebrowNe     String?
+facultyTitle         String?
+facultyTitleNe       String?
+facultyDescription   String?
+facultyDescriptionNe String?
+
+// Homepage Stories section content
+storiesEyebrow       String?
+storiesEyebrowNe     String?
+storiesTitle         String?
+storiesTitleNe       String?
+storiesDescription   String?
+storiesDescriptionNe String?
+
+// Homepage Events section content
+eventsEyebrow       String?
+eventsEyebrowNe     String?
+eventsTitle         String?
+eventsTitleNe       String?
+eventsDescription   String?
+eventsDescriptionNe String?
+
+// Homepage Admissions section content
+admissionsEyebrow       String?
+admissionsEyebrowNe     String?
+admissionsTitle         String?
+admissionsTitleNe       String?
+admissionsDescription   String?
+admissionsDescriptionNe String?
+admissionsFormTitle     String?
+admissionsFormTitleNe  String?
+admissionsFormDescription   String?
+admissionsFormDescriptionNe String?
+admissionsButtonText    String?
+admissionsButtonTextNe String?
+
+ // Website branding and design
+favicon        String?
+// designPreset   String   @default("premium-modern")
+// designPreset   String   @default("traditional-academic")
+designPreset   String   @default("modern-vibrant")
+designSettings Json?
+
+  // Social media
+  facebookUrl    String?
+  instagramUrl   String?
+  youtubeUrl     String?
+  tiktokUrl      String?
+
+  // Location and SEO
+  mapEmbedUrl    String?
+  seoTitle       String?
+  seoDescription String?
+
+  status         SchoolStatus @default(ACTIVE)
+
+  users      User[]
+  notices    Notice[]
+  events     Event[]
+  faculty    Faculty[]
+  gallery    GalleryItem[]
+  enquiries  AdmissionInquiry[]
+  statistics SchoolStatistic[]
+  stories    SchoolStory[]
+  values     SchoolValue[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  role          UserRole @default(SCHOOL_ADMIN)
+
+  schoolId String?
+  school   School? @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  sessions Session[]
+  accounts Account[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([schoolId])
+  @@index([role])
+  @@map("user")
+}
+
+model Notice {
+  id          String       @id @default(cuid())
+  title       String
+  titleNe     String?
+  content     String       @db.Text
+  contentNe   String?      @db.Text
+  category    String?
+  categoryNe  String?
+  image          String?
+  attachmentUrl  String?
+  attachmentName String?
+  status      NoticeStatus @default(DRAFT)
+  publishedAt DateTime?
+
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([schoolId, status])
+  @@index([schoolId, publishedAt])
+}
+
+
+model Event {
+  id            String       @id @default(cuid())
+  title         String
+  titleNe       String?
+  description   String?      @db.Text
+  descriptionNe String?      @db.Text
+  location      String?
+  image         String?
+  startDate     DateTime
+  endDate       DateTime?
+  status        NoticeStatus @default(DRAFT)
+
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([schoolId, startDate])
+}
+
+
+model Faculty {
+  id            String  @id @default(cuid())
+  name          String
+  nameNe        String?
+  position      String
+  positionNe    String?
+  qualification String?
+  biography     String? @db.Text
+  photo         String?
+  displayOrder  Int     @default(0)
+  isActive      Boolean @default(true)
+
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([schoolId, displayOrder])
+  @@index([schoolId, isActive])
+}
+
+model GalleryItem {
+  id           String  @id @default(cuid())
+  title        String?
+  titleNe      String?
+  description  String? @db.Text
+  imageUrl     String
+  category     String?
+  displayOrder Int     @default(0)
+  isPublished  Boolean @default(true)
+
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([schoolId, isPublished])
+}
+
+model AdmissionInquiry {
+  id            String          @id @default(cuid())
+  studentName   String
+  studentNameNe String?
+  parentName    String
+  email         String
+  phone         String
+  grade         String
+  message       String?         @db.Text
+  status        AdmissionStatus @default(NEW)
+
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([schoolId, status])
+  @@index([schoolId, createdAt])
+}
+
+model SchoolStatistic {
+  id           String  @id @default(cuid())
+  label        String
+  labelNe      String?
+  value        Int
+  suffix       String?
+  icon         String?
+  displayOrder Int     @default(0)
+  isActive     Boolean @default(true)
+
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([schoolId, isActive])
+}
+
+model SchoolStory {
+  id            String  @id @default(cuid())
+  title         String
+  titleNe       String?
+  description   String? @db.Text
+  descriptionNe String? @db.Text
+  videoUrl      String
+  thumbnail     String?
+  category      String?
+  displayOrder  Int     @default(0)
+  isPublished   Boolean @default(true)
+
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([schoolId, isPublished])
+}
+
+model SchoolValue {
+  id            String  @id @default(cuid())
+  title         String
+  titleNe       String?
+  description   String? @db.Text
+  descriptionNe String? @db.Text
+  displayOrder  Int     @default(0)
+  isActive      Boolean @default(true)
+
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([schoolId, displayOrder])
+  @@index([schoolId, isActive])
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String   @id
+  accountId             String
+  providerId            String
+  userId                String
+
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
