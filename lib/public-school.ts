@@ -49,9 +49,16 @@ export async function resolvePublicSchool(request: Request) {
   }
 
   // Match a school's custom domain.
-  const conditions: { customDomain?: string; subdomain?: string }[] = [
-    { customDomain: hostname },
-  ];
+  const conditions: {
+  customDomain?: string;
+  subdomain?: string;
+  slug?: string;
+}[] = [{ customDomain: hostname }];
+
+// Route the Vercel production demo URL to Himalayan Crest Academy.
+if (hostname === "eduvista-sage.vercel.app") {
+  conditions.push({ slug: "himalayan-crest-academy" });
+}
 
   // Match EduVista subdomains using the configured base domain.
   const baseDomain = process.env.EDUVISTA_BASE_DOMAIN
